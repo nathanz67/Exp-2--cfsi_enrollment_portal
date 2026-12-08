@@ -1,4 +1,4 @@
-// teacher-auth.js - faculty log-in + shared student data (for TeacherDash)
+// teacher-auth.js - faculty log-in + cross-device Supabase student data sync
 (function () {
   const TEACHERS = [
     {
@@ -22,6 +22,9 @@
   const DASHBOARD_PAGE = "dashboard.html";
   const LOGIN_PAGE = "../index.html";
 
+  const SUPABASE_URL = "https://supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_I6m0h8TSmZps-oeq9WQaVw_79i5-DhH";
+
   function read(key, fallback) {
     try {
       const v = JSON.parse(localStorage.getItem(key));
@@ -38,6 +41,64 @@
     } catch (_) {
       return false;
     }
+  }
+
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = () => reject(new Error("Failed to load " + src));
+      document.head.appendChild(s);
+    });
+  }
+
+  let sbClientPromise = null;
+  function getSupabase() {
+    if (window.cfsiSupabase) return Promise.resolve(window.cfsiSupabase);
+    if (!sbClientPromise) {
+      sbClientPromise = (async () => {
+        try {
+          if (!window.supabase) {
+            await loadScript("https://jsdelivr.net");
+          }
+          if (!window.cfsiSupabase && window.supabase && window.supabase.createClient) {
+            window.cfsiSupabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+          }
+        } catch (_) {}
+        return window.cfsiSupabase || null;
+      })();
+    }
+    return sbClientPromise;
+  }
+
+  async function syncStudentsFromCloud() {
+    const sb = await getSupabase();
+    if (!sb) return read(STUDENTS, []);
+    const { data, error } = await sb.from("students").select("data");
+    if (error || !Array.isArray(data)) return read(STUDENTS, []);
+
+    const cloudStudents = data.map((row) => row.data).filter(Boolean);
+    const demoOnly = read(STUDENTS, []).filter((s) => s.demo);
+    const cloudEmails = new Set(cloudStudents.map((s) => s.email));
+    const merged = cloudStudents.concat(demoOnly.filter((d) => !cloudEmails.has(d.email)));
+
+    write(STUDENTS, merged);
+    return merged;
+  }
+
+  async function pushStudentToCloud(student) {
+    if (!student || !student.email || student.demo) return;
+    const sb = await getSupabase();
+    if (!sb) return;
+    const clean = { ...student };
+    delete clean.passHash;
+    delete clean.salt;
+    await sb.from("students").upsert({
+      email: clean.email.toLowerCase(),
+      data: clean,
+      updated_at: new Date().toISOString()
+    });
   }
 
   async function hash(password, salt) {
@@ -112,7 +173,7 @@
     return read(STUDENTS, []);
   }
 
-  function setStatus(email, status) {
+  function setStatus(email, status, rejectionReason = "") {
     const all = students();
     const s = all.find((x) => x.email === email);
     const t = currentTeacher();
@@ -121,12 +182,20 @@
       delete s.status;
       delete s.decidedBy;
       delete s.decidedAt;
+      delete s.rejectionReason;
     } else {
       s.status = status;
       s.decidedBy = t.facultyId;
       s.decidedAt = new Date().toISOString();
+      if (status === "rejected" && rejectionReason) {
+        s.rejectionReason = rejectionReason.trim();
+      } else {
+        delete s.rejectionReason;
+      }
     }
-    return write(STUDENTS, all);
+    const ok = write(STUDENTS, all);
+    pushStudentToCloud(s);
+    return ok;
   }
 
   function saveGrades(email, grades) {
@@ -134,7 +203,9 @@
     const s = all.find((x) => x.email === email);
     if (!s) return false;
     s.grades = grades;
-    return write(STUDENTS, all);
+    const ok = write(STUDENTS, all);
+    pushStudentToCloud(s);
+    return ok;
   }
 
   function saveClearance(email, clearance) {
@@ -142,7 +213,9 @@
     const s = all.find((x) => x.email === email);
     if (!s) return false;
     s.clearance = clearance;
-    return write(STUDENTS, all);
+    const ok = write(STUDENTS, all);
+    pushStudentToCloud(s);
+    return ok;
   }
 
   function addDemoStudents(list) {
@@ -177,6 +250,7 @@
     currentTeacher,
     logOut,
     students,
+    syncStudentsFromCloud,
     setStatus,
     saveGrades,
     saveClearance,
