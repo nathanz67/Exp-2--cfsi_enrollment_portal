@@ -1,26 +1,25 @@
 
-// ==========================================
-// CFSI - SUPABASE CONFIGURATION
-// ==========================================
+// java/supabase-config.js
 
 (function () {
-  // Supabase project credentials
   const SUPABASE_URL = "https://tuqmzldnvkfdlfrcijqi.supabase.co";
-  const SUPABASE_ANON_KEY = "sb_publishable_I6m0h8TSmZps-oeq9WQaVw_79i5-DhH";
 
-  // Check if Supabase JS library loaded successfully
-  if (!window.supabase || typeof window.supabase.createClient !== "function") {
-    console.error("[CFSI] Supabase library failed to load.");
-    return;
-  }
+  const SUPABASE_ANON_KEY =
+    "sb_publishable_I6m0h8TSmZps-oeq9WQaVw_79i5-DhH";
 
-  // Prevent duplicate client initialization
+  // Prevent duplicate initialization
   if (window.cfsiSupabase) {
-    console.info("[CFSI] Supabase client already initialized.");
+    console.log("[CFSI] Supabase is already initialized.");
     return;
   }
 
-  // Initialize Supabase client
+  // Check if Supabase CDN loaded
+  if (!window.supabase || !window.supabase.createClient) {
+    console.error("[CFSI] Supabase CDN failed to load.");
+    return;
+  }
+
+  // Initialize Supabase
   window.cfsiSupabase = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_ANON_KEY,
@@ -28,11 +27,10 @@
       auth: {
         persistSession: true,
         autoRefreshToken: true,
-        detectSessionInUrl: true,
-        flowType: "implicit"
+        detectSessionInUrl: true
       }
     }
   );
 
-  console.info("[CFSI] Supabase connected successfully.");
+  console.log("[CFSI] Supabase initialized successfully.");
 })();
