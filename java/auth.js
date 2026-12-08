@@ -4,7 +4,9 @@
   const SESSION = "cfsi_session";
   const DASHBOARD_PAGE = "MainStudent/dashboard.html";
   const LOGIN_PAGE = "Login.html";
-  const SCRIPT_SRC = document.currentScript ? document.currentScript.src : "";
+
+  const SUPABASE_URL = "https://tuqmzldnvkfdlfrcijqi.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_I6m0h8TSmZps-oeq9WQaVw_79i5-DhH";
 
   function read(key, fallback) {
     try {
@@ -105,12 +107,24 @@
 
   let supabasePromise = null;
   function getSupabase() {
-    if (window.cfsiSupabase && window.cfsiSupabase.auth) return Promise.resolve(window.cfsiSupabase);
+    if (window.cfsiSupabase && window.cfsiSupabase.auth) {
+      return Promise.resolve(window.cfsiSupabase);
+    }
     if (!supabasePromise) {
       supabasePromise = (async () => {
         try {
-          if (!window.supabase) await loadScript("https://jsdelivr.net");
-          if (!window.cfsiSupabase) await loadScript(new URL("supabase-config.js", SCRIPT_SRC || location.href).href);
+          if (!window.supabase) {
+            await loadScript("https://jsdelivr.net");
+          }
+          if (!window.cfsiSupabase && window.supabase && window.supabase.createClient) {
+            window.cfsiSupabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+              auth: {
+                persistSession: true,
+                autoRefreshToken: true,
+                detectSessionInUrl: true
+              }
+            });
+          }
         } catch (_) {}
         const client = window.cfsiSupabase && window.cfsiSupabase.auth ? window.cfsiSupabase : null;
         if (!client) supabasePromise = null;
@@ -179,7 +193,7 @@
     if (!user) return false;
     change(user);
     const ok = write(USERS, users);
-    pushStudentToCloud(user); // Sync changes to Supabase in the background
+    pushStudentToCloud(user);
     return ok;
   }
 
@@ -275,11 +289,10 @@
     const users = read(USERS, []);
     const createdProfile = newProfile(meta, email);
     users.push(createdProfile);
-    await pushStudentToCloud(createdProfile);
-
-    const session = res.data && res.data.session;
-    if (!write(USERS, users) || (session && !write(SESSION, email))) {
-      return notify("error", "Couldn't save", "Your browser is blocking storage. Allow site data and try again.");
+await pushStudentToCloud(createdProfile);
+const session = res.data && res.data.session;
+if (!write(USERS, users) || (session && !write(SESSION, email))) {
+return notify("error", "Couldn't save", "Your browser is blocking storage. Allow site data and try again.");
 }
 if (!session) {
 return notify(
