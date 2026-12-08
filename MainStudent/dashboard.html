@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CFSI Student Portal</title>
+  <link rel="stylesheet" href="css/dashboard.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="./images/image_2.png" alt="CFSI logo" />
+      <span>CFSI Student Portal</span>
+    </div>
+    <div class="user">
+      <div id="navAvatar" class="avatar-circle nav-avatar" title="Student Profile">S</div>
+      <span id="userChip">Student</span>
+      <button type="button" id="openSettingsBtn" class="settings-btn">Settings</button>
+      <a href="../Login.html" class="logout">Log out</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">Children of Fatima School Inc. • Est. 1995</p>
+      <h1>Hello, <span id="firstName">Student</span>.</h1>
+      <p class="sub">Track your enrollment, view your term grades, and check your e-clearance in one place.</p>
+    </section>
+
+    <!-- Dashboard Section Tabs -->
+    <nav class="dash-tabs" id="dashboardTabs" aria-label="Portal sections">
+      <button type="button" class="dash-tab active" data-tab="enrollment">Enrollment</button>
+      <button type="button" class="dash-tab" data-tab="grades">Grades (1st–3rd Term)</button>
+      <button type="button" class="dash-tab" data-tab="clearance">E-Clearance</button>
+    </nav>
+
+    <!-- TAB 1: ENROLLMENT -->
+    <div id="tab-enrollment" class="tab-panel">
+      <div class="grid">
+        <!-- Enrollment Status Card -->
+        <section class="card status">
+          <h2>Enrollment status</h2>
+          <ol class="tracker" id="tracker">
+            <li>Application</li>
+            <li>Requirements</li>
+            <li>Review</li>
+            <li>Enrolled</li>
+          </ol>
+          <p id="statusText"></p>
+        </section>
+
+        <!-- Requirements Card -->
+        <section class="card">
+          <h2>Requirements</h2>
+          <div class="bar">
+            <span id="barFill"></span>
+          </div>
+          <p class="count" id="docCount">0 of 4 requirements uploaded</p>
+          <ul class="doc-list" id="docList"></ul>
+        </section>
+
+        <!-- Student Profile Card -->
+        <section class="card">
+          <div class="card-head">
+            <h2>Student profile</h2>
+            <button type="button" id="editProfileBtn" class="edit-btn">Edit</button>
+          </div>
+
+          <div class="profile-avatar-box">
+            <div id="profileAvatar" class="avatar-circle profile-avatar">S</div>
+            <div class="avatar-actions">
+              <label class="upload avatar-upload-label">
+                Change Photo
+                <input type="file" id="avatarInput" accept="image/png, image/jpeg, image/webp" />
+              </label>
+              <button type="button" id="removeAvatarBtn" class="remove-avatar-btn" hidden>Remove</button>
+            </div>
+          </div>
+
+          <dl id="profileView">
+            <dt>Full name</dt>
+            <dd data-field="fullName">Student</dd>
+            <dt>LRN</dt>
+            <dd data-field="lrn">Not provided</dd>
+            <dt>Mobile Number</dt>
+            <dd data-field="mobile">Not provided</dd>
+            <dt>Grade level</dt>
+            <dd data-field="gradeText">Not set</dd>
+            <dt>Strand</dt>
+            <dd data-field="strand">Not set</dd>
+            <dt>Email</dt>
+            <dd data-field="email"></dd>
+          </dl>
+
+          <form id="profileForm" class="profile-form" hidden>
+            <label class="field-group">
+              <span>First name</span>
+              <input type="text" id="editFirstName" required />
+            </label>
+            <label class="field-group">
+              <span>Middle name</span>
+              <input type="text" id="editMiddleName" />
+            </label>
+            <label class="field-group">
+              <span>Last name</span>
+              <input type="text" id="editLastName" required />
+            </label>
+            <label class="field-group">
+              <span>LRN</span>
+              <input type="text" id="editLrn" />
+            </label>
+            <label class="field-group">
+              <span>Mobile number</span>
+              <input type="text" id="editMobile" />
+            </label>
+            <label class="field-group">
+              <span>Grade level</span>
+              <select id="editGrade">
+                <option value="">Select grade</option>
+                <option value="11">Grade 11</option>
+                <option value="12">Grade 12</option>
+              </select>
+            </label>
+            <label class="field-group">
+              <span>Strand</span>
+              <select id="editStrand">
+                <option value="">Select strand</option>
+                <option value="ICT">ICT – Information &amp; Communications Technology</option>
+                <option value="ABM">ABM – Accountancy, Business &amp; Management</option>
+                <option value="HUMSS">HUMSS – Humanities &amp; Social Sciences</option>
+              </select>
+            </label>
+            <label class="field-group">
+              <span>Email</span>
+              <input type="email" id="editEmail" required />
+            </label>
+            <p id="profileMsg" class="profile-msg"></p>
+            <div class="profile-actions">
+              <button type="submit" class="save-btn">Save changes</button>
+              <button type="button" id="cancelProfileBtn" class="cancel-btn">Cancel</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </div>
+
+    <!-- TAB 2: GRADES (1ST - 3RD TERM) -->
+    <div id="tab-grades" class="tab-panel" hidden>
+      <section class="card">
+        <div class="card-head grades-head">
+          <div>
+            <h2>Academic Grades</h2>
+            <p class="card-sub" id="gradesStrandSubtitle">Senior High School • S.Y. 2025–2026</p>
+          </div>
+          <div class="term-pills" id="termPills">
+            <button type="button" class="term-btn active" data-term="1">1st Term</button>
+            <button type="button" class="term-btn" data-term="2">2nd Term</button>
+            <button type="button" class="term-btn" data-term="3">3rd Term</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="portal-table">
+            <thead>
+              <tr>
+                <th>Subject</th>
+                <th>Instructor</th>
+                <th>Grade</th>
+                <th>Remarks</th>
+              </tr>
+            </thead>
+            <tbody id="gradesTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="grades-summary">
+          <span id="termAverageLabel">1st Term General Average:</span>
+          <strong id="termAverageValue">--</strong>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 3: E-CLEARANCE -->
+    <div id="tab-clearance" class="tab-panel" hidden>
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2>E-Clearance</h2>
+            <p class="card-sub">Office verification status for S.Y. 2025–2026</p>
+          </div>
+          <span id="clearanceOverallBadge" class="status-pill is-pending">Pending</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="portal-table">
+            <thead>
+              <tr>
+                <th>Office / Department</th>
+                <th>Cleared By</th>
+                <th>Remarks</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="clearanceTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3>Dashboard Settings</h3>
+          <p class="modal-sub">Saved individually to your student account</p>
+        </div>
+        <button type="button" id="closeSettingsBtn" class="close-modal-btn" aria-label="Close settings">&times;</button>
+      </div>
+
+      <!-- Theme Section -->
+      <div class="settings-section">
+        <span class="settings-label">Appearance Theme</span>
+        <div class="theme-options" id="themeOptions">
+          <button type="button" class="theme-btn" data-theme="system">System</button>
+          <button type="button" class="theme-btn" data-theme="light">Light</button>
+          <button type="button" class="theme-btn" data-theme="dark">Dark</button>
+        </div>
+      </div>
+
+      <!-- Color Section -->
+      <div class="settings-section">
+        <span class="settings-label">Accent &amp; Background Tint</span>
+        <div class="color-swatches" id="colorSwatches">
+          <button type="button" class="swatch" data-color="#0e1d34" style="--swatch:#0e1d34" title="CFSI Navy"></button>
+          <button type="button" class="swatch" data-color="#1b4332" style="--swatch:#1b4332" title="Forest Green"></button>
+          <button type="button" class="swatch" data-color="#4a154b" style="--swatch:#4a154b" title="Plum"></button>
+          <button type="button" class="swatch" data-color="#5c1a1b" style="--swatch:#5c1a1b" title="Burgundy"></button>
+          <button type="button" class="swatch" data-color="#1e293b" style="--swatch:#1e293b" title="Slate"></button>
+          <button type="button" class="swatch" data-color="#0f766e" style="--swatch:#0f766e" title="Teal"></button>
+        </div>
+
+        <div class="custom-color-row">
+          <label for="customBgPicker" class="custom-picker-label">
+            <input type="color" id="customBgPicker" value="#0e1d34" />
+            <span>Custom Color</span>
+            <code id="colorHexCode">#0E1D34</code>
+          </label>
+          <button type="button" id="resetBgBtn" class="reset-settings-btn">Reset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+  <script src="../java/auth.js"></script>
+  <script src="java/dashboard.js"></script>
+</body>
+</html>
