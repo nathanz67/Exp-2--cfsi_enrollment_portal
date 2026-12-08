@@ -1,4 +1,4 @@
-// teacher-auth.js - faculty log-in + cross-device Supabase student data sync
+// teacher-auth.js - faculty log-in + shared student data
 (function () {
   const TEACHERS = [
     {
@@ -19,11 +19,8 @@
 
   const STUDENTS = "cfsi_students";
   const SESSION = "cfsi_teacher_session";
-  const DASHBOARD_PAGE = "dashboard.html";
+  const DASHBOARD_PAGE = "./TeacherDash/dashboard.html";
   const LOGIN_PAGE = "../index.html";
-
-  const SUPABASE_URL = "https://supabase.co";
-  const SUPABASE_ANON_KEY = "sb_publishable_I6m0h8TSmZps-oeq9WQaVw_79i5-DhH";
 
   function read(key, fallback) {
     try {
@@ -43,64 +40,6 @@
     }
   }
 
-  function loadScript(src) {
-    return new Promise((resolve, reject) => {
-      const s = document.createElement("script");
-      s.src = src;
-      s.onload = resolve;
-      s.onerror = () => reject(new Error("Failed to load " + src));
-      document.head.appendChild(s);
-    });
-  }
-
-  let sbClientPromise = null;
-  function getSupabase() {
-    if (window.cfsiSupabase) return Promise.resolve(window.cfsiSupabase);
-    if (!sbClientPromise) {
-      sbClientPromise = (async () => {
-        try {
-          if (!window.supabase) {
-            await loadScript("https://jsdelivr.net");
-          }
-          if (!window.cfsiSupabase && window.supabase && window.supabase.createClient) {
-            window.cfsiSupabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-          }
-        } catch (_) {}
-        return window.cfsiSupabase || null;
-      })();
-    }
-    return sbClientPromise;
-  }
-
-  async function syncStudentsFromCloud() {
-    const sb = await getSupabase();
-    if (!sb) return read(STUDENTS, []);
-    const { data, error } = await sb.from("students").select("data");
-    if (error || !Array.isArray(data)) return read(STUDENTS, []);
-
-    const cloudStudents = data.map((row) => row.data).filter(Boolean);
-    const demoOnly = read(STUDENTS, []).filter((s) => s.demo);
-    const cloudEmails = new Set(cloudStudents.map((s) => s.email));
-    const merged = cloudStudents.concat(demoOnly.filter((d) => !cloudEmails.has(d.email)));
-
-    write(STUDENTS, merged);
-    return merged;
-  }
-
-  async function pushStudentToCloud(student) {
-    if (!student || !student.email || student.demo) return;
-    const sb = await getSupabase();
-    if (!sb) return;
-    const clean = { ...student };
-    delete clean.passHash;
-    delete clean.salt;
-    await sb.from("students").upsert({
-      email: clean.email.toLowerCase(),
-      data: clean,
-      updated_at: new Date().toISOString()
-    });
-  }
-
   async function hash(password, salt) {
     if (!(window.crypto && crypto.subtle)) throw new Error("no-crypto");
     const buf = await crypto.subtle.digest(
@@ -113,49 +52,45 @@
   }
 
   function notify(type, title, message, callback) {
-    if (!document.getElementById("tpStyle")) {
-      const s = document.createElement("style");
-      s.id = "tpStyle";
-      s.textContent =
-        ".tp-overlay{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(14,8,26,.75);backdrop-filter:blur(5px)}" +
-        ".tp-box{width:100%;max-width:330px;padding:28px 24px;border:1px solid #4b3a6b;border-radius:15px;background:#231934;color:#fff;text-align:center;box-shadow:0 15px 50px rgba(0,0,0,.4);font-family:Manrope,'Segoe UI',system-ui,sans-serif}" +
-        ".tp-icon{display:flex;align-items:center;justify-content:center;width:48px;height:48px;margin:0 auto 15px;border-radius:50%;background:#3a2c55;color:#d3c2f2;font-size:24px;font-weight:700}" +
-        ".tp-icon.success{background:#29463b;color:#83d6ad}.tp-icon.error{background:#4b303b;color:#f19aab}" +
-        ".tp-box h3{margin:0 0 8px;font-family:Fraunces,Georgia,serif;font-size:19px}" +
-        ".tp-box p{margin:0 0 22px;color:#bdb2d3;font-size:13px;line-height:1.6}" +
-        ".tp-btn{width:100%;padding:12px;border:0;border-radius:7px;background:#a98bda;color:#1a1029;font-size:13px;font-weight:700;cursor:pointer}.tp-btn:hover{background:#bfa6e8}";
-      document.head.appendChild(s);
+    const pOverlay = document.getElementById("alertOverlay");
+    const pIcon = document.getElementById("alertIcon");
+    const pTitle = document.getElementById("alertTitle");
+    const pMessage = document.getElementById("alertMessage");
+    const pClose = document.getElementById("alertClose");
+
+    if (pOverlay && pIcon && pTitle && pMessage && pClose) {
+      pIcon.className = "alert-icon " + type;
+      pIcon.textContent = type === "success" ? "✓" : type === "error" ? "✕" : "!";
+      pTitle.textContent = title;
+      pMessage.textContent = message;
+      pOverlay.classList.add("show");
+
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        pOverlay.classList.remove("show");
+        pClose.removeEventListener("click", finish);
+        pOverlay.removeEventListener("click", onBackdrop);
+        document.removeEventListener("keydown", onEsc);
+        if (callback) callback();
+      };
+      const onBackdrop = (e) => {
+        if (e.target === pOverlay) finish();
+      };
+      const onEsc = (e) => {
+        if (e.key === "Escape") finish();
+      };
+
+      pClose.addEventListener("click", finish);
+      pOverlay.addEventListener("click", onBackdrop);
+      document.addEventListener("keydown", onEsc);
+      pClose.focus();
+      return;
     }
 
-    const overlay = document.createElement("div");
-    overlay.className = "tp-overlay";
-    overlay.innerHTML =
-      '<div class="tp-box" role="alertdialog" aria-modal="true"><div class="tp-icon"></div><h3></h3><p></p><button type="button" class="tp-btn">Continue</button></div>';
-    const icon = overlay.querySelector(".tp-icon");
-    icon.className = "tp-icon " + type;
-    icon.textContent = type === "success" ? "✓" : type === "error" ? "✕" : "!";
-    overlay.querySelector("h3").textContent = title;
-    overlay.querySelector("p").textContent = message;
-    document.body.appendChild(overlay);
-
-    const btn = overlay.querySelector("button");
-    let closed = false;
-    function close() {
-      if (closed) return;
-      closed = true;
-      document.removeEventListener("keydown", onKey);
-      overlay.remove();
-      if (callback) callback();
-    }
-    function onKey(e) {
-      if (e.key === "Escape") close();
-    }
-    btn.addEventListener("click", close);
-    overlay.addEventListener("click", (e) => {
-      if (e.target === overlay) close();
-    });
-    document.addEventListener("keydown", onKey);
-    btn.focus();
+    alert(title + ": " + message);
+    if (callback) callback();
   }
 
   function currentTeacher() {
@@ -173,7 +108,7 @@
     return read(STUDENTS, []);
   }
 
-  function setStatus(email, status, rejectionReason = "") {
+  function setStatus(email, status) {
     const all = students();
     const s = all.find((x) => x.email === email);
     const t = currentTeacher();
@@ -182,40 +117,12 @@
       delete s.status;
       delete s.decidedBy;
       delete s.decidedAt;
-      delete s.rejectionReason;
     } else {
       s.status = status;
       s.decidedBy = t.facultyId;
       s.decidedAt = new Date().toISOString();
-      if (status === "rejected" && rejectionReason) {
-        s.rejectionReason = rejectionReason.trim();
-      } else {
-        delete s.rejectionReason;
-      }
     }
-    const ok = write(STUDENTS, all);
-    pushStudentToCloud(s);
-    return ok;
-  }
-
-  function saveGrades(email, grades) {
-    const all = students();
-    const s = all.find((x) => x.email === email);
-    if (!s) return false;
-    s.grades = grades;
-    const ok = write(STUDENTS, all);
-    pushStudentToCloud(s);
-    return ok;
-  }
-
-  function saveClearance(email, clearance) {
-    const all = students();
-    const s = all.find((x) => x.email === email);
-    if (!s) return false;
-    s.clearance = clearance;
-    const ok = write(STUDENTS, all);
-    pushStudentToCloud(s);
-    return ok;
+    return write(STUDENTS, all);
   }
 
   function addDemoStudents(list) {
@@ -230,6 +137,76 @@
     const keep = all.filter((s) => !s.demo);
     return write(STUDENTS, keep) ? all.length - keep.length : -1;
   }
+
+  let busy = false;
+
+  async function handleLoginSubmit(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    if (busy) return;
+    busy = true;
+
+    try {
+      const form = event.currentTarget || event.target;
+      const idInput = form.querySelector('input[name="facultyId"], input[type="text"]');
+      const pwInput = form.querySelector('input[type="password"], input[name="password"]');
+      const id = (idInput ? idInput.value : "").trim().toLowerCase();
+      const password = pwInput ? pwInput.value : "";
+
+      if (
+        (id === DEMO_TEACHER.email.toLowerCase() ||
+          id === DEMO_TEACHER.facultyId.toLowerCase()) &&
+        password === DEMO_TEACHER.password
+      ) {
+        write(SESSION, DEMO_TEACHER.facultyId);
+        return notify(
+          "success",
+          "Welcome back",
+          "You're logged in, " + DEMO_TEACHER.name + ".",
+          () => {
+            window.location.href = DASHBOARD_PAGE;
+          }
+        );
+      }
+
+      const teacher = TEACHERS.find(
+        (t) => t.facultyId.toLowerCase() === id || t.email.toLowerCase() === id
+      );
+      let ok = false;
+      try {
+        ok = !!teacher && (await hash(password, teacher.salt)) === teacher.passHash;
+      } catch (_) {
+        return notify(
+          "error",
+          "Can't check password",
+          "Your browser blocked secure password checking. Try Chrome, Edge or Opera."
+        );
+      }
+
+      if (!ok) {
+        return notify("error", "Login failed", "Incorrect faculty ID/email or password.");
+      }
+
+      write(SESSION, teacher.facultyId);
+      notify(
+        "success",
+        "Welcome back",
+        "You're logged in, " + teacher.name + ".",
+        () => {
+          window.location.href = DASHBOARD_PAGE;
+        }
+      );
+    } finally {
+      busy = false;
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const form = document.getElementById("teacherLoginForm");
+    if (form) {
+      form.addEventListener("submit", handleLoginSubmit);
+    }
+  });
 
   async function makeEntry(facultyId, name, email, password) {
     const a = new Uint8Array(16);
@@ -250,15 +227,11 @@
     currentTeacher,
     logOut,
     students,
-    syncStudentsFromCloud,
     setStatus,
-    saveGrades,
-    saveClearance,
     addDemoStudents,
     clearDemoStudents,
     notify,
     makeEntry,
-    LOGIN_PAGE,
-    DASHBOARD_PAGE
+    LOGIN_PAGE
   };
 })();
