@@ -111,7 +111,7 @@
 
       <!-- Step 2: check your email -->
       <div class="forgot-sent" id="forgotSent" hidden>
-        <div class="forgot-done-icon" aria-hidden="true">&#9993;</div>
+        <div class="forgot-done-icon" aria-hidden="true">✉</div>
         <p class="forgot-intro">
           If an account uses <b id="sentTo"></b>, we've sent a link to reset the password.
           Open the email and tap the link to finish (step 3). It expires in 15 minutes.
@@ -155,22 +155,16 @@
     window.cfsiMissing = function (file) { window.CFSI_MISSING.push(file); };
   </script>
 
-  <script src="java-login/scriptLog.js" onerror="cfsiMissing('java-login/scriptLog.js')"></script>
-  <script src="java/auth.js" onerror="cfsiMissing('java/auth.js')"></script>
-  <script src="java-login/email-config.js" onerror="cfsiMissing('java-login/email-config.js')"></script>
-  <script src="java-login/forgot.js" onerror="cfsiMissing('java-login/forgot.js')"></script>
-
-  <script>
-    window.CFSI_MISSING = [];
-    window.cfsiMissing = function (file) { window.CFSI_MISSING.push(file); };
-  </script>
-
-  <script src="[https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2](https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2)" onerror="cfsiMissing('supabase-js CDN')"></script>
+  <!-- 1. Supabase CDN & Config MUST load first -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="cfsiMissing('supabase-js CDN')"></script>
   <script src="java/supabase-config.js" onerror="cfsiMissing('java/supabase-config.js')"></script>
+
+  <!-- 2. App & Auth Scripts -->
   <script src="java-login/scriptLog.js" onerror="cfsiMissing('java-login/scriptLog.js')"></script>
   <script src="java/auth.js" onerror="cfsiMissing('java/auth.js')"></script>
   <script src="java-login/forgot.js" onerror="cfsiMissing('java-login/forgot.js')"></script>
 
+  <!-- 3. Missing File Alert Bar -->
   <script>
     window.addEventListener("load", function () {
       if (!window.CFSI_MISSING.length) return;
@@ -178,12 +172,9 @@
       bar.setAttribute("role", "alert");
       bar.style.cssText = "position:fixed;left:16px;right:16px;bottom:16px;z-index:9999;padding:12px 16px;" +
         "border-radius:10px;background:#7a1f1f;color:#fff;font:14px/1.5 system-ui,sans-serif;";
-      bar.textContent = "Missing file(s): " + window.CFSI_MISSING.join(", ") +
-        ". Check the file paths and names.";
+      bar.textContent = "Missing script(s): " + window.CFSI_MISSING.join(", ");
       document.body.appendChild(bar);
     });
   </script>
-
 </body>
-
 </html>
