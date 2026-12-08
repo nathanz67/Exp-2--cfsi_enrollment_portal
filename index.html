@@ -168,7 +168,27 @@
     </div>
   </div>
 
+  <!-- 1. Load Supabase CDN & Initialize Client -->
+  <script src="https://jsdelivr.net"></script>
+  <script>
+    if (window.supabase && window.supabase.createClient) {
+      window.cfsiSupabase = window.supabase.createClient(
+        "https://supabase.co",
+        "sb_publishable_I6m0h8TSmZps-oeq9WQaVw_79i5-DhH",
+        {
+          auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true
+          }
+        }
+      );
+    }
+  </script>
+
+  <!-- 2. Load Signup UI & Auth Scripts -->
   <script src="java-login/script.js"></script>
   <script src="java/auth.js"></script>
+
 </body>
 </html>
