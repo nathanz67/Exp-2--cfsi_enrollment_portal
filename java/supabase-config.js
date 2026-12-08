@@ -1,6 +1,6 @@
 // java/supabase-config.js
 (function () {
-  const SUPABASE_URL = "https://supabase.co";
+  const SUPABASE_URL = "https://tuqmzldnvkfdlfrcijqi.supabase.co/rest/v1/";
   const SUPABASE_ANON_KEY = "sb_publishable_I6m0h8TSmZps-oeq9WQaVw_79i5-DhH";
 
   if (!window.supabase || !window.supabase.createClient) {
