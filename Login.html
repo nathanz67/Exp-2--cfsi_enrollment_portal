@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,6 +7,7 @@
   <link rel="stylesheet" href="./css/style.css">
   <title>CFSI Online Enrollment - Log in</title>
 </head>
+
 <body id="ios2">
   <div class="gjs-row" id="iz9um">
 
@@ -22,8 +24,12 @@
 
       <div id="igyty">
         <p id="id021">
-          Continue your academic journey with easy access to your personal student portal. Log in to review your enrollment status, <br>
-          check important announcements, and keep track of your submitted information. Our platform makes it <br> 
+          Continue your academic journey with easy access to your personal student portal.
+          Log in to review your enrollment status,
+          <br>
+          check important announcements, and keep track of your submitted information.
+          Our platform makes it
+          <br>
           easier to stay updated and connected with your school's enrollment process anytime.
         </p>
       </div>
@@ -33,28 +39,58 @@
       </div>
     </div>
 
-    <!-- RIGHT CARD: School mark and log-in area -->
+    <!-- RIGHT CARD: School mark and login area -->
     <div class="gjs-cell" id="iqwa5">
+
       <div class="gjs-row" id="iu4oe">
         <div class="gjs-cell" id="iu3b6">
-          <img id="ivyow" src="./images/image_3.png" alt="Children of Fatima school emblem">
-          <div id="i42f1" style="margin-bottom: 20px; font-size: 40px;">Welcome Back.</div>
+          <img id="ivyow" src="./images/image_3.png"
+               alt="Children of Fatima school emblem">
+
+          <div id="i42f1" style="margin-bottom: 20px; font-size: 40px;">
+            Welcome Back.
+          </div>
         </div>
       </div>
 
       <div class="gjs-row" id="i5hvk">
         <div class="gjs-cell sign-input" id="i4xzo">
+
           <form class="signup-form" id="loginForm">
             <h4 class="form-section">Student Credentials</h4>
 
-            <input type="email" name="email" placeholder="Email" autocomplete="email" required>
+            <input
+              type="email"
+              name="email"
+              placeholder="Email"
+              autocomplete="email"
+              required
+            >
 
             <div class="password-wrapper">
-              <input type="password" id="loginPassword" name="password"
-                placeholder="Password" autocomplete="current-password" required>
-              <button type="button" class="toggle-password" data-target="loginPassword" aria-label="Show password">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-                  stroke-linecap="round" stroke-linejoin="round">
+              <input
+                type="password"
+                id="loginPassword"
+                name="password"
+                placeholder="Password"
+                autocomplete="current-password"
+                required
+              >
+
+              <button
+                type="button"
+                class="toggle-password"
+                data-target="loginPassword"
+                aria-label="Show password"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
                   <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
                   <circle cx="12" cy="12" r="3"/>
                 </svg>
@@ -62,25 +98,60 @@
             </div>
 
             <div class="forgot-row">
-              <button type="button" class="forgot-link" id="forgotBtn">Forgot password?</button>
+              <button
+                type="button"
+                class="forgot-link"
+                id="forgotBtn"
+              >
+                Forgot password?
+              </button>
             </div>
 
-            <button type="submit" class="signup-button">Log In</button>
+            <button type="submit" class="signup-button">
+              Log In
+            </button>
 
             <p class="account-switch">
-              Don't have an account? <a href="index.html">Sign up</a> &bull; Faculty? <a href="./Teacher/index.html">Teachers Portal</a>
+              Don't have an account?
+              <a href="index.html">Sign up</a>
+              &bull;
+              Faculty?
+              <a href="./Teacher/index.html">Teachers Portal</a>
             </p>
           </form>
+
         </div>
       </div>
     </div>
-
   </div>
 
-  <!-- FORGOT PASSWORD MODAL (steps 1 and 2; step 3 is on reset-password.html) -->
-  <div class="forgot-overlay" id="forgotOverlay" aria-hidden="true">
-    <div class="forgot-box" role="dialog" aria-modal="true" aria-labelledby="forgotTitle">
-      <button type="button" class="forgot-close" id="forgotClose" aria-label="Close">&times;</button>
+
+  <!-- ==========================================
+       FORGOT PASSWORD MODAL
+       Steps 1 and 2; step 3 is reset-password.html
+  =========================================== -->
+
+  <div
+    class="forgot-overlay"
+    id="forgotOverlay"
+    aria-hidden="true"
+  >
+    <div
+      class="forgot-box"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="forgotTitle"
+    >
+
+      <button
+        type="button"
+        class="forgot-close"
+        id="forgotClose"
+        aria-label="Close"
+      >
+        &times;
+      </button>
+
       <h3 id="forgotTitle">Forgot your password?</h3>
 
       <div class="step-indicator">
@@ -89,98 +160,214 @@
           <span class="step-bar"></span>
           <span class="step-bar"></span>
         </div>
-        <p class="forgot-step-label" id="forgotStepLabel">Step 1 of 3</p>
+
+        <p class="forgot-step-label" id="forgotStepLabel">
+          Step 1 of 3
+        </p>
       </div>
 
-      <!-- Step 1: enter email -->
-      <form class="signup-form" id="recoverForm" data-recovery>
-        <p class="forgot-intro">Enter the email you signed up with and we'll send you a link to reset your password.</p>
+      <!-- STEP 1: ENTER EMAIL -->
+      <form
+        class="signup-form"
+        id="recoverForm"
+        data-recovery
+      >
+        <p class="forgot-intro">
+          Enter the email you signed up with and we'll send you a link
+          to reset your password.
+        </p>
 
         <label class="fp-field">
           <span>Email</span>
-          <input type="email" id="fpEmail" autocomplete="email" placeholder="name@gmail.com" required>
+
+          <input
+            type="email"
+            id="fpEmail"
+            autocomplete="email"
+            placeholder="name@gmail.com"
+            required
+          >
         </label>
 
         <p class="forgot-msg" id="fpMsg" role="alert"></p>
 
         <div class="step-actions">
-          <button type="button" class="back-button" id="fpCancel">Cancel</button>
-          <button type="submit" class="signup-button" id="fpSend">Send reset link</button>
+          <button
+            type="button"
+            class="back-button"
+            id="fpCancel"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            class="signup-button"
+            id="fpSend"
+          >
+            Send reset link
+          </button>
         </div>
       </form>
 
-      <!-- Step 2: check your email -->
+
+      <!-- STEP 2: CHECK EMAIL -->
       <div class="forgot-sent" id="forgotSent" hidden>
-        <div class="forgot-done-icon" aria-hidden="true">✉</div>
+
+        <div class="forgot-done-icon" aria-hidden="true">
+          ✉
+        </div>
+
         <p class="forgot-intro">
-          If an account uses <b id="sentTo"></b>, we've sent a link to reset the password.
-          Open the email and tap the link to finish (step 3). It expires in 15 minutes.
+          If an account uses <b id="sentTo"></b>, we've sent a link
+          to reset the password. Open the email and tap the link
+          to finish (step 3). It expires in 15 minutes.
         </p>
 
         <div class="demo-inbox" id="demoInbox" hidden>
-          <div class="demo-inbox-tag">Demo mode &middot; no real email is sent</div>
+          <div class="demo-inbox-tag">
+            Demo mode &middot; no real email is sent
+          </div>
+
           <p class="demo-note" id="demoNote" hidden></p>
+
           <div class="demo-mail" id="demoMail" hidden>
-            <p class="demo-mail-meta"><b>To:</b> <span id="demoTo"></span></p>
-            <p class="demo-mail-meta"><b>Subject:</b> Reset your CFSI password</p>
-            <p class="demo-mail-body">Hi <span id="demoName"></span>, we got a request to reset the password for your CFSI student account. This link works once and expires in 15 minutes. If you didn't ask for this, you can ignore this email.</p>
-            <a class="demo-mail-btn" id="demoLink" href="#">Reset password</a>
+            <p class="demo-mail-meta">
+              <b>To:</b> <span id="demoTo"></span>
+            </p>
+
+            <p class="demo-mail-meta">
+              <b>Subject:</b> Reset your CFSI password
+            </p>
+
+            <p class="demo-mail-body">
+              Hi <span id="demoName"></span>, we got a request to reset
+              the password for your CFSI student account. This link works
+              once and expires in 15 minutes. If you didn't ask for this,
+              you can ignore this email.
+            </p>
+
+            <a class="demo-mail-btn" id="demoLink" href="#">
+              Reset password
+            </a>
           </div>
         </div>
 
         <p class="forgot-msg" id="fpMsg2" role="alert"></p>
 
         <div class="step-actions">
-          <button type="button" class="back-button" id="fpResend">Resend email</button>
-          <button type="button" class="signup-button" id="fpDone">Back to log in</button>
+          <button
+            type="button"
+            class="back-button"
+            id="fpResend"
+          >
+            Resend email
+          </button>
+
+          <button
+            type="button"
+            class="signup-button"
+            id="fpDone"
+          >
+            Back to log in
+          </button>
         </div>
       </div>
+
     </div>
   </div>
-
-  <!-- CUSTOM ALERT MODAL -->
-  <div class="alert-overlay" id="alertOverlay">
-    <div class="alert-box" role="alertdialog" aria-modal="true" aria-labelledby="alertTitle">
-      <div class="alert-icon" id="alertIcon">!</div>
-      <h3 id="alertTitle">Notice</h3>
-      <p id="alertMessage">Alert message goes here.</p>
-      <button type="button" id="alertClose">Continue</button>
-    </div>
-  </div>
-
-  <script>
-    window.CFSI_MISSING = [];
-    window.cfsiMissing = function (file) { window.CFSI_MISSING.push(file); };
-  </script>
 
 
   <!-- ==========================================
-       CFSI - SCRIPT CONFIGURATION
+       CUSTOM ALERT MODAL
   =========================================== -->
 
-  <!-- Load Supabase JavaScript library -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <div class="alert-overlay" id="alertOverlay">
+    <div
+      class="alert-box"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="alertTitle"
+    >
+      <div class="alert-icon" id="alertIcon">!</div>
 
-  <!-- Initialize Supabase client -->
-  <script src="./java/supabase-config.js"></script>
+      <h3 id="alertTitle">Notice</h3>
 
-  <!-- Load application and authentication scripts -->
-  <script src="./java-login/scriptLog.js"></script>
-  <script src="./java/auth.js"></script>
-  <script src="./java-login/forgot.js"></script>
+      <p id="alertMessage">
+        Alert message goes here.
+      </p>
 
-  <!-- Check for missing scripts -->
+      <button type="button" id="alertClose">
+        Continue
+      </button>
+    </div>
+  </div>
+
+
+  <!-- ==========================================
+       CFSI SCRIPT CONFIGURATION
+  =========================================== -->
+
+  <!-- Detect missing scripts -->
+  <script>
+    window.CFSI_MISSING = [];
+
+    window.cfsiMissing = function (file) {
+      window.CFSI_MISSING.push(file);
+    };
+  </script>
+
+
+  <!-- 1. Load Supabase JavaScript Library -->
+  <script
+    src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
+    onerror="cfsiMissing('Supabase CDN')"
+  ></script>
+
+
+  <!-- 2. Initialize Supabase Client -->
+  <script
+    src="./java/supabase-config.js"
+    onerror="cfsiMissing('java/supabase-config.js')"
+  ></script>
+
+
+  <!-- 3. Load Login and Authentication Scripts -->
+  <script
+    src="./java-login/scriptLog.js"
+    onerror="cfsiMissing('java-login/scriptLog.js')"
+  ></script>
+
+  <script
+    src="./java/auth.js"
+    onerror="cfsiMissing('java/auth.js')"
+  ></script>
+
+  <script
+    src="./java-login/forgot.js"
+    onerror="cfsiMissing('java-login/forgot.js')"
+  ></script>
+
+
+  <!-- 4. Display Missing Script Warning -->
   <script>
     window.addEventListener("load", function () {
-      if (!window.CFSI_MISSING || !window.CFSI_MISSING.length) return;
+      if (
+        !window.CFSI_MISSING ||
+        window.CFSI_MISSING.length === 0
+      ) {
+        return;
+      }
 
       var bar = document.createElement("div");
+
       bar.setAttribute("role", "alert");
 
       bar.style.cssText =
-        "position:fixed;left:16px;right:16px;bottom:16px;z-index:9999;" +
-        "padding:12px 16px;border-radius:10px;background:#7a1f1f;" +
-        "color:#fff;font:14px/1.5 system-ui,sans-serif;";
+        "position:fixed;left:16px;right:16px;bottom:16px;" +
+        "z-index:9999;padding:12px 16px;border-radius:10px;" +
+        "background:#7a1f1f;color:#fff;" +
+        "font:14px/1.5 system-ui,sans-serif;";
 
       bar.textContent =
         "Missing script(s): " + window.CFSI_MISSING.join(", ");
@@ -188,25 +375,6 @@
       document.body.appendChild(bar);
     });
   </script>
-</body>
-</html>
 
-
-  <!-- 2. App & Auth Scripts -->
-  <script src="java-login/scriptLog.js" onerror="cfsiMissing('java-login/scriptLog.js')"></script>
-  <script src="java/auth.js" onerror="cfsiMissing('java/auth.js')"></script>
-  <script src="java-login/forgot.js" onerror="cfsiMissing('java-login/forgot.js')"></script>
-
-  <script>
-    window.addEventListener("load", function () {
-      if (!window.CFSI_MISSING.length) return;
-      var bar = document.createElement("div");
-      bar.setAttribute("role", "alert");
-      bar.style.cssText = "position:fixed;left:16px;right:16px;bottom:16px;z-index:9999;padding:12px 16px;" +
-        "border-radius:10px;background:#7a1f1f;color:#fff;font:14px/1.5 system-ui,sans-serif;";
-      bar.textContent = "Missing script(s): " + window.CFSI_MISSING.join(", ");
-      document.body.appendChild(bar);
-    });
-  </script>
 </body>
 </html>
