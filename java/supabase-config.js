@@ -1,7 +1,7 @@
 // java/supabase-config.js
 (function () {
   const SUPABASE_URL = "https://supabase.co";
-  const SUPABASE_ANON_KEY = "PASTE_YOUR_ACTUAL_ANON_KEY_HERE";
+  const SUPABASE_ANON_KEY = "sb_publishable_I6m0h8TSmZps-oeq9WQaVw_79i5-DhH";
 
   if (!window.supabase || !window.supabase.createClient) {
     console.error("[supabase-config.js] Supabase JS CDN did not load.");
