@@ -161,6 +161,17 @@
   <script src="java-login/forgot.js" onerror="cfsiMissing('java-login/forgot.js')"></script>
 
   <script>
+    window.CFSI_MISSING = [];
+    window.cfsiMissing = function (file) { window.CFSI_MISSING.push(file); };
+  </script>
+
+  <script src="[https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2](https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2)" onerror="cfsiMissing('supabase-js CDN')"></script>
+  <script src="java/supabase-config.js" onerror="cfsiMissing('java/supabase-config.js')"></script>
+  <script src="java-login/scriptLog.js" onerror="cfsiMissing('java-login/scriptLog.js')"></script>
+  <script src="java/auth.js" onerror="cfsiMissing('java/auth.js')"></script>
+  <script src="java-login/forgot.js" onerror="cfsiMissing('java-login/forgot.js')"></script>
+
+  <script>
     window.addEventListener("load", function () {
       if (!window.CFSI_MISSING.length) return;
       var bar = document.createElement("div");
@@ -168,10 +179,11 @@
       bar.style.cssText = "position:fixed;left:16px;right:16px;bottom:16px;z-index:9999;padding:12px 16px;" +
         "border-radius:10px;background:#7a1f1f;color:#fff;font:14px/1.5 system-ui,sans-serif;";
       bar.textContent = "Missing file(s): " + window.CFSI_MISSING.join(", ") +
-        ". Put them in that folder next to Login.html and check the names match exactly.";
+        ". Check the file paths and names.";
       document.body.appendChild(bar);
     });
   </script>
+
 </body>
 
 </html>
