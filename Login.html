@@ -153,21 +153,44 @@
     window.cfsiMissing = function (file) { window.CFSI_MISSING.push(file); };
   </script>
 
-  <!-- 1. Load Supabase CDN & Initialize directly (bypasses cached supabase-config.js) -->
+
+  <!-- ==========================================
+       CFSI - SCRIPT CONFIGURATION
+  =========================================== -->
+
+  <!-- Load Supabase JavaScript library -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Initialize Supabase client -->
+  <script src="./java/supabase-config.js"></script>
+
+  <!-- Load application and authentication scripts -->
+  <script src="./java-login/scriptLog.js"></script>
+  <script src="./java/auth.js"></script>
+  <script src="./java-login/forgot.js"></script>
+
+  <!-- Check for missing scripts -->
   <script>
-    window.cfsiSupabase = window.supabase.createClient(
-      "https://supabase.co",
-      "sb_publishable_I6m0h8TSmZps-oeq9WQaVw_79i5-DhH",
-      {
-        auth: {
-          persistSession: true,
-          autoRefreshToken: true,
-          detectSessionInUrl: true
-        }
-      }
-    );
+    window.addEventListener("load", function () {
+      if (!window.CFSI_MISSING || !window.CFSI_MISSING.length) return;
+
+      var bar = document.createElement("div");
+      bar.setAttribute("role", "alert");
+
+      bar.style.cssText =
+        "position:fixed;left:16px;right:16px;bottom:16px;z-index:9999;" +
+        "padding:12px 16px;border-radius:10px;background:#7a1f1f;" +
+        "color:#fff;font:14px/1.5 system-ui,sans-serif;";
+
+      bar.textContent =
+        "Missing script(s): " + window.CFSI_MISSING.join(", ");
+
+      document.body.appendChild(bar);
+    });
   </script>
+</body>
+</html>
+
 
   <!-- 2. App & Auth Scripts -->
   <script src="java-login/scriptLog.js" onerror="cfsiMissing('java-login/scriptLog.js')"></script>
