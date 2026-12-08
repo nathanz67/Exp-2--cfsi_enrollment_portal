@@ -3,6 +3,8 @@
   const USERS = "cfsi_students";
   const SESSION = "cfsi_session";
   const DASHBOARD_PAGE = "MainStudent/dashboard.html";
+  const LOGIN_PAGE = "Login.html";
+  const SCRIPT_SRC = document.currentScript ? document.currentScript.src : ""; // where java/auth.js was loaded from
 
   function read(key, fallback) {
     try {
@@ -112,6 +114,94 @@
 
   function logOut() {
     localStorage.removeItem(SESSION);
+    clearSupabaseSession();
+  }
+
+  /* ---------- Supabase: the one place passwords live ---------- */
+  // Passwords are checked and changed by Supabase Auth. Student details (grade, documents, teacher
+  // decisions) still live in this browser's localStorage, so the dashboards keep working.
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = () => reject(new Error("Couldn't load " + src));
+      document.head.appendChild(s);
+    });
+  }
+
+  let supabasePromise = null;
+  function getSupabase() {
+    if (window.cfsiSupabase && window.cfsiSupabase.auth) return Promise.resolve(window.cfsiSupabase);
+    if (!supabasePromise) {
+      supabasePromise = (async () => {
+        try {
+          if (!window.supabase) await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2");
+          if (!window.cfsiSupabase) await loadScript(new URL("supabase-config.js", SCRIPT_SRC || location.href).href);
+        } catch (_) {}
+        const client = window.cfsiSupabase && window.cfsiSupabase.auth ? window.cfsiSupabase : null;
+        if (!client) supabasePromise = null; // try again next time
+        return client;
+      })();
+    }
+    return supabasePromise;
+  }
+
+  function clearSupabaseSession() {
+    try {
+      Object.keys(localStorage).forEach((k) => {
+        if (/^sb-.*-auth-token/.test(k)) localStorage.removeItem(k);
+      });
+    } catch (_) {}
+    if (window.cfsiSupabase && window.cfsiSupabase.auth) {
+      try {
+        window.cfsiSupabase.auth.signOut({ scope: "local" }).catch(() => {});
+      } catch (_) {}
+    }
+  }
+
+  function authMessage(error) {
+    const m = String((error && error.message) || "");
+    if (/already registered|already exists/i.test(m)) return "An account with this email already exists. Try logging in.";
+    if (/rate limit|too many/i.test(m)) return "Too many attempts. Please wait a few minutes and try again.";
+    return m || "Something went wrong. Please try again.";
+  }
+
+  const PROFILE_FIELDS = ["firstName", "middleName", "lastName", "birthDate", "lrn", "mobile", "gradeLevel", "strand"];
+
+  function profileMeta(src) {
+    const meta = {};
+    PROFILE_FIELDS.forEach((k) => { meta[k] = String((src && src[k]) || "").trim(); });
+    return meta;
+  }
+
+  function newProfile(meta, email) {
+    return Object.assign(profileMeta(meta), { email, docs: {}, createdAt: new Date().toISOString() });
+  }
+
+  function redirectUrl() {
+    return new URL(LOGIN_PAGE, location.href).href;
+  }
+
+  // Supabase says "already registered" in two different ways, depending on its settings
+  function isAlreadyRegistered(res) {
+    if (res.error) return /already registered|already exists/i.test(res.error.message || "");
+    const u = res.data && res.data.user;
+    return !!(u && Array.isArray(u.identities) && u.identities.length === 0);
+  }
+
+  // After Supabase accepts the password: make sure there's a local profile and no local password
+  function finishLogin(supabaseUser, email) {
+    const users = read(USERS, []);
+    let local = users.find((u) => u.email === email);
+    if (!local) {
+      local = newProfile(supabaseUser && supabaseUser.user_metadata, email);
+      users.push(local);
+    } else {
+      delete local.passHash; // Supabase is the only place a password is kept now
+      delete local.salt;
+    }
+    return write(USERS, users) && write(SESSION, email) ? local : null;
   }
 
   async function signUp(form) {
@@ -134,25 +224,37 @@
       return notify("error", "LRN already registered", "This LRN already has an account.");
     }
 
-    const salt = randomSalt();
-    users.push({
-      firstName: String(f.firstName || "").trim(),
-      middleName: String(f.middleName || "").trim(),
-      lastName: String(f.lastName || "").trim(),
-      birthDate: f.birthDate || "",
-      lrn: f.lrn || "",
-      mobile: f.mobile || "",
-      gradeLevel: f.gradeLevel || "",
-      strand: f.strand || "",
-      email,
-      salt,
-      passHash: await hash(password, salt),
-      docs: {},
-      createdAt: new Date().toISOString()
-    });
+    const sb = await getSupabase();
+    if (!sb) {
+      return notify("error", "Can't reach sign-up", "We couldn't connect to the account service. Check your internet connection and try again.");
+    }
 
-    if (!write(USERS, users) || !write(SESSION, email)) {
+    const meta = profileMeta(f);
+    const res = await sb.auth.signUp({ email, password, options: { data: meta, emailRedirectTo: redirectUrl() } });
+    if (isAlreadyRegistered(res)) {
+      return notify("error", "Email already used", "An account with this email already exists. Try logging in.");
+    }
+    if (res.error) {
+      return notify("error", "Couldn't create account", authMessage(res.error));
+    }
+
+    users.push(newProfile(meta, email));
+    const session = res.data && res.data.session;
+    if (!write(USERS, users) || (session && !write(SESSION, email))) {
       return notify("error", "Couldn't save", "Your browser is blocking storage. Allow site data and try again.");
+    }
+
+    if (!session) {
+      // Supabase is set to "Confirm email": the student has to open the emailed link first
+      return notify(
+        "success",
+        "Check your email",
+        "We sent a confirmation link to " + email + ". Confirm it, then log in.",
+        () => {
+          form.reset();
+          location.href = LOGIN_PAGE;
+        }
+      );
     }
 
     notify(
@@ -166,20 +268,58 @@
     );
   }
 
+  // Older accounts only exist in this browser. If the typed password matches the old local one,
+  // move the account to Supabase with that password.
+  async function migrateLegacyAccount(sb, email, password) {
+    const local = read(USERS, []).find((u) => u.email === email);
+    if (!local || !local.passHash || !local.salt) return { status: "none" };
+    if ((await hash(password, local.salt)) !== local.passHash) return { status: "none" };
+
+    const res = await sb.auth.signUp({ email, password, options: { data: profileMeta(local), emailRedirectTo: redirectUrl() } });
+    if (isAlreadyRegistered(res)) return { status: "conflict" };
+    if (res.error) return { status: "none" };
+    if (res.data && res.data.session) return { status: "migrated", result: res };
+    return { status: "confirm" };
+  }
+
   async function logIn(form) {
     const emailInput = form.querySelector('input[name="email"], input[type="email"]');
     const pwInput = form.querySelector('input[name="password"], input[type="password"]');
     const email = (emailInput ? emailInput.value : "").trim().toLowerCase();
     const password = pwInput ? pwInput.value : "";
 
-    const user = read(USERS, []).find((u) => u.email === email);
-    const ok = user && (await hash(password, user.salt)) === user.passHash;
-    if (!ok) {
-      return notify("error", "Login failed", "Incorrect email or password.");
+    const sb = await getSupabase();
+    if (!sb) {
+      return notify("error", "Can't reach log-in", "We couldn't connect to the account service. Check your internet connection and try again.");
     }
 
-    write(SESSION, user.email);
-    notify("success", "Welcome back", "You're logged in, " + user.firstName + ".", () => {
+    let result = await sb.auth.signInWithPassword({ email, password });
+    if (result.error || !(result.data && result.data.session)) {
+      const msg = result.error ? String(result.error.message || "") : "";
+      if (/email not confirmed/i.test(msg)) {
+        return notify("error", "Confirm your email", "Open the confirmation link we emailed you, then log in.");
+      }
+      if (result.error && !/invalid login credentials/i.test(msg)) {
+        return notify("error", "Login failed", authMessage(result.error));
+      }
+
+      const legacy = await migrateLegacyAccount(sb, email, password);
+      if (legacy.status === "migrated") {
+        result = legacy.result;
+      } else if (legacy.status === "confirm") {
+        return notify("success", "Check your email", "We moved your account to the new log-in. Open the confirmation link we just emailed, then log in again.");
+      } else if (legacy.status === "conflict") {
+        return notify("error", "Use Forgot password", "This email already has an account with a different password. Tap \u201CForgot password?\u201D to set a new one.");
+      } else {
+        return notify("error", "Login failed", "Incorrect email or password.");
+      }
+    }
+
+    const local = finishLogin(result.data.user, email);
+    if (!local) {
+      return notify("error", "Couldn't save", "Your browser is blocking storage. Allow site data and try again.");
+    }
+    notify("success", "Welcome back", "You're logged in, " + local.firstName + ".", () => {
       location.href = DASHBOARD_PAGE;
     });
   }
