@@ -117,7 +117,6 @@
           Open the email and tap the link to finish (step 3). It expires in 15 minutes.
         </p>
 
-        <!-- Only shown in demo mode (see java-login/email-config.js) -->
         <div class="demo-inbox" id="demoInbox" hidden>
           <div class="demo-inbox-tag">Demo mode &middot; no real email is sent</div>
           <p class="demo-note" id="demoNote" hidden></p>
@@ -149,22 +148,32 @@
     </div>
   </div>
 
-  <!-- If a script file can't be found, show which one instead of the buttons silently doing nothing -->
   <script>
     window.CFSI_MISSING = [];
     window.cfsiMissing = function (file) { window.CFSI_MISSING.push(file); };
   </script>
 
-  <!-- 1. Supabase CDN & Config MUST load first -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="cfsiMissing('supabase-js CDN')"></script>
-  <script src="java/supabase-config.js?v=2" onerror="cfsiMissing('java/supabase-config.js')"></script>
+  <!-- 1. Load Supabase CDN & Initialize directly (bypasses cached supabase-config.js) -->
+  <script src="https://jsdelivr.net" onerror="cfsiMissing('supabase-js CDN')"></script>
+  <script>
+    window.cfsiSupabase = window.supabase.createClient(
+      "https://supabase.co",
+      "sb_publishable_I6m0h8TSmZps-oeq9WQaVw_79i5-DhH",
+      {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true
+        }
+      }
+    );
+  </script>
 
   <!-- 2. App & Auth Scripts -->
   <script src="java-login/scriptLog.js" onerror="cfsiMissing('java-login/scriptLog.js')"></script>
   <script src="java/auth.js" onerror="cfsiMissing('java/auth.js')"></script>
   <script src="java-login/forgot.js" onerror="cfsiMissing('java-login/forgot.js')"></script>
 
-  <!-- 3. Missing File Alert Bar -->
   <script>
     window.addEventListener("load", function () {
       if (!window.CFSI_MISSING.length) return;
