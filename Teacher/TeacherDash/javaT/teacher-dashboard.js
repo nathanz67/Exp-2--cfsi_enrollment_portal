@@ -246,49 +246,41 @@
       hexCode.id = "tdColorHex";
       hexCode.textContent = DEFAULT_PLUM.toUpperCase();
       pickerLbl.append(colorInput, el("span", "", "Custom Color"), hexCode);
-
-      const resetBtn = el("button", "btn ghost small", "Reset");
-      resetBtn.type = "button";
-      customRow.append(pickerLbl, resetBtn);
-
-      colorSec.append(swatches, customRow);
-      box.append(head, themeSec, colorSec);
-      modal.appendChild(box);
-      document.body.appendChild(modal);
-
-      const openSettings = () => {
-        modal.classList.add("show");
-        modal.setAttribute("aria-hidden", "false");
-      };
-      const closeSettings = () => {
-        modal.classList.remove("show");
-        modal.setAttribute("aria-hidden", "true");
-      };
-
-      $("tdOpenSettingsBtn")?.addEventListener("click", openSettings);
-      closeX.addEventListener("click", closeSettings);
-      modal.addEventListener("click", (e) => { if (e.target === modal) closeSettings(); });
-
-      themeOpts.addEventListener("click", (e) => {
-        const b = e.target.closest(".td-theme-btn");
-        if (!b) return;
-        writePrefs({ themeMode: b.dataset.theme });
-        applyTeacherTheme();
-      });
-
-      swatches.addEventListener("click", (e) => {
-        const sw = e.target.closest(".td-swatch");
-        if (!sw) return;
-        writePrefs({ customColor: sw.dataset.color });
-        applyTeacherTheme();
-      });
-
-      colorInput.addEventListener("input", (e) => {
-        writePrefs({ customColor: e.target.value });
-        applyTeacherTheme();
-      });
-
-      resetBtn.addEventListener("click", () => {
+const resetBtn = el("button", "btn ghost small", "Reset");
+resetBtn.type = "button";
+customRow.append(pickerLbl, resetBtn);
+colorSec.append(swatches, customRow);
+box.append(head, themeSec, colorSec);
+modal.appendChild(box);
+document.body.appendChild(modal);
+const openSettings = () => {
+modal.classList.add("show");
+modal.setAttribute("aria-hidden", "false");
+};
+const closeSettings = () => {
+modal.classList.remove("show");
+modal.setAttribute("aria-hidden", "true");
+};
+$("tdOpenSettingsBtn")?.addEventListener("click", openSettings);
+closeX.addEventListener("click", closeSettings);
+modal.addEventListener("click", (e) => { if (e.target === modal) closeSettings(); });
+themeOpts.addEventListener("click", (e) => {
+const b = e.target.closest(".td-theme-btn");
+if (!b) return;
+writePrefs({ themeMode: b.dataset.theme });
+applyTeacherTheme();
+});
+swatches.addEventListener("click", (e) => {
+const sw = e.target.closest(".td-swatch");
+if (!sw) return;
+writePrefs({ customColor: sw.dataset.color });
+applyTeacherTheme();
+});
+colorInput.addEventListener("input", (e) => {
+writePrefs({ customColor: e.target.value });
+applyTeacherTheme();
+});
+resetBtn.addEventListener("click", () => {
 writePrefs({ customColor: "", themeMode: "light" });
 applyTeacherTheme();
 });
@@ -298,23 +290,23 @@ applyTeacherTheme();
 /* ---------- helpers ---------- */
 const docsCount = (s) => Object.keys(s.docs || {}).length;
 const fullName = (s) => [s.firstName, s.middleName, s.lastName].filter(Boolean).join(" ");
-  function buildStudentAvatar(s, extraClass = "") {
-    const wrap = el("div", ("td-student-avatar " + extraClass).trim());
-    if (s.avatarUrl) {
-      const img = document.createElement("img");
-      img.src = s.avatarUrl;
-      img.alt = fullName(s);
-      wrap.appendChild(img);
-    } else {
-      const initial = (String(s.firstName || "S").trim().charAt(0) || "S").toUpperCase();
-      wrap.textContent = initial;
-    }
-    return wrap;
-  }
+function buildStudentAvatar(s, extraClass = "") {
+const wrap = el("div", ("td-student-avatar " + extraClass).trim());
+if (s.avatarUrl) {
+const img = document.createElement("img");
+img.src = s.avatarUrl;
+img.alt = fullName(s);
+wrap.appendChild(img);
+} else {
+const initial = (String(s.firstName || "S").trim().charAt(0) || "S").toUpperCase();
+wrap.textContent = initial;
+}
+return wrap;
+}
 const isPhotosApproved = (s) => docsCount(s) >= REQUIREMENTS.length && Boolean(s.photosApproved);
 function sanitizeFilenamePart(value) {
 return String(value || "")
-.replace(/[\/:*?"<>|]+/g, " ")
+.replace(/[/:*?"<>|]+/g, " ")
 .replace(/\s+/g, " ")
 .trim();
 }
@@ -354,34 +346,17 @@ if (doc.type && doc.type.startsWith("image/")) return true;
 if (doc.dataUrl && doc.dataUrl.startsWith("data:image/")) return true;
 return /.(png|jpe?g|gif|webp)$/i.test(doc.name || "");
 }
-function saveRejectionReason(email, reason) {
-try {
-const studentsList = JSON.parse(localStorage.getItem("cfsi_students") || "[]");
-if (Array.isArray(studentsList)) {
-const idx = studentsList.findIndex((item) => item.email === email);
-if (idx !== -1) {
-if (reason) {
-studentsList[idx].rejectionReason = reason;
-} else {
-delete studentsList[idx].rejectionReason;
+function statusOf(s) {
+if (s.status === "approved") return { key: "approved", label: "Approved" };
+if (s.status === "rejected") return { key: "rejected", label: "Rejected" };
+if (docsCount(s) < REQUIREMENTS.length) {
+return { key: "waiting", label: "Waiting for documents" };
 }
-localStorage.setItem("cfsi_students", JSON.stringify(studentsList));
+if (!s.photosApproved) {
+return { key: "waiting", label: "Waiting for student's approval" };
 }
+return { key: "ready", label: "Ready for review" };
 }
-} catch (_) {}
-}
-  function statusOf(s) {
-    if (s.status === "approved") return { key: "approved", label: "Approved" };
-    if (s.status === "rejected") return { key: "rejected", label: "Rejected" };
-    if (docsCount(s) < REQUIREMENTS.length) {
-      return { key: "waiting", label: "Waiting for documents" };
-    }
-    if (!s.photosApproved) {
-      return { key: "waiting", label: "Waiting for student's approval" };
-    }
-    return { key: "ready", label: "Ready for review" };
-  }
-
 let toastTimer;
 function toast(message) {
 const t = $("toast");
@@ -393,8 +368,9 @@ toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
 function decide(email, status, rejectionReason = "") {
 const s = TeacherAuth.students().find((x) => x.email === email);
 if (!s) return;
-if (!TeacherAuth.setStatus(email, status)) return toast("Couldn't save. Check that browser storage is allowed.");
-saveRejectionReason(email, status === "rejected" ? rejectionReason.trim() : "");
+if (!TeacherAuth.setStatus(email, status, rejectionReason)) {
+return toast("Couldn't save. Check that browser storage is allowed.");
+}
 const word = { approved: "Approved", rejected: "Rejected", pending: "Moved back to pending:" }[status];
 toast(word + " " + fullName(s));
 render();
@@ -429,12 +405,12 @@ body.textContent = "";
 list.forEach((s) => {
 const st = statusOf(s);
 const tr = el("tr");
-      const nameCell = el("td");
-      const studentWrap = el("div", "td-student-cell");
-      const textWrap = document.createElement("div");
-      textWrap.append(el("div", "name", fullName(s)), el("div", "email", s.email));
-      studentWrap.append(buildStudentAvatar(s), textWrap);
-      nameCell.appendChild(studentWrap);
+const nameCell = el("td");
+const studentWrap = el("div", "td-student-cell");
+const textWrap = document.createElement("div");
+textWrap.append(el("div", "name", fullName(s)), el("div", "email", s.email));
+studentWrap.append(buildStudentAvatar(s), textWrap);
+nameCell.appendChild(studentWrap);
 const lrn = el("td", "", s.lrn);
 const grade = el("td", "", "Grade " + s.gradeLevel + " · " + (STRANDS[s.strand] || s.strand));
 const docs = el("td", "", docsCount(s) + "/" + REQUIREMENTS.length);
@@ -462,7 +438,7 @@ reject.addEventListener("click", () => openDetail(s.email, true));
 box.append(view, approve, reject);
 actions.append(box);
 tr.append(nameCell, lrn, grade, docs, status, actions);
-body.append(tr);
+body.appendChild(tr);
 });
 $("empty").textContent = list.length
 ? ""
@@ -787,7 +763,7 @@ actionBox.append(el("span", "td-doc-empty", "Not uploaded"));
 }
 row.append(meta, actionBox);
 li.append(row);
-docs.append(li);
+docs.appendChild(li);
 });
 const actions = $("mActions");
 actions.textContent = "";
@@ -936,104 +912,13 @@ const removed = TeacherAuth.clearDemoStudents();
 toast(removed < 0 ? "Couldn't clear the demo data." : "Removed " + removed + " demo students");
 render();
 });
-window.addEventListener("focus", render);
-initTeacherSettingsUI();
+async function syncAndRender() {
+if (typeof TeacherAuth.syncStudentsFromCloud === "function") {
+await TeacherAuth.syncStudentsFromCloud();
+}
 render();
+}
+window.addEventListener("focus", syncAndRender);
+initTeacherSettingsUI();
+syncAndRender();
 })();
-  /* ---------- Click-to-Zoom Image Lightbox ---------- */
-  function openImageLightbox(src, titleText) {
-    if (!src) return;
-    let box = $("studentImgLightbox");
-    if (!box) {
-      box = document.createElement("div");
-      box.id = "studentImgLightbox";
-      box.className = "img-lightbox";
-
-      const card = document.createElement("div");
-      card.className = "img-lightbox-card";
-
-      const img = document.createElement("img");
-      img.id = "studentImgLightboxImg";
-
-      const bar = document.createElement("div");
-      bar.className = "img-lightbox-bar";
-
-      const caption = document.createElement("span");
-      caption.id = "studentImgLightboxCaption";
-
-      const closeBtn = document.createElement("button");
-      closeBtn.type = "button";
-      closeBtn.className = "img-lightbox-close";
-      closeBtn.textContent = "Close";
-
-      const closeBox = () => box.classList.remove("show");
-      closeBtn.addEventListener("click", closeBox);
-      box.addEventListener("click", (e) => { if (e.target === box) closeBox(); });
-      document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeBox(); });
-
-      bar.append(caption, closeBtn);
-      card.append(img, bar);
-      box.appendChild(card);
-      document.body.appendChild(box);
-    }
-
-    $("studentImgLightboxImg").src = src;
-    $("studentImgLightboxImg").alt = titleText || "Expanded preview";
-    $("studentImgLightboxCaption").textContent = titleText || "Document Preview";
-    box.classList.add("show");
-  }
-
-  // Expand any uploaded requirement thumbnail or profile photo on click
-  document.addEventListener("click", (e) => {
-    const thumb = e.target.closest(".doc-thumb");
-    if (thumb && thumb.src) {
-      openImageLightbox(thumb.src, thumb.alt || "Requirement Preview");
-      return;
-    }
-    const avatarBox = e.target.closest("#profileAvatar");
-    const avatarImg = avatarBox ? avatarBox.querySelector("img") : null;
-    if (avatarImg && avatarImg.src) {
-      openImageLightbox(avatarImg.src, "Student Profile Photo");
-    }
-  });
-    /* ---------- Click-to-Zoom Requirement Lightbox ---------- */
-  function openTeacherLightbox(src, titleText) {
-    if (!src) return;
-    let box = $("tdImgLightbox");
-    if (!box) {
-      box = el("div", "td-lightbox");
-      box.id = "tdImgLightbox";
-
-      const card = el("div", "td-lightbox-card");
-      const img = document.createElement("img");
-      img.id = "tdImgLightboxImg";
-
-      const bar = el("div", "td-lightbox-bar");
-      const caption = document.createElement("span");
-      caption.id = "tdImgLightboxCaption";
-
-      const closeBtn = el("button", "td-lightbox-close", "Close");
-      closeBtn.type = "button";
-
-      const closeBox = () => box.classList.remove("show");
-      closeBtn.addEventListener("click", closeBox);
-      box.addEventListener("click", (e) => { if (e.target === box) closeBox(); });
-
-      bar.append(caption, closeBtn);
-      card.append(img, bar);
-      box.appendChild(card);
-      document.body.appendChild(box);
-    }
-
-    $("tdImgLightboxImg").src = src;
-    $("tdImgLightboxImg").alt = titleText || "Requirement preview";
-    $("tdImgLightboxCaption").textContent = titleText || "Requirement Preview";
-    box.classList.add("show");
-  }
-
-  document.addEventListener("click", (e) => {
-    const thumb = e.target.closest(".td-doc-preview");
-    if (thumb && thumb.src) {
-      openTeacherLightbox(thumb.src, thumb.alt || "Requirement Preview");
-    }
-  });
